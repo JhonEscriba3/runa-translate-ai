@@ -163,7 +163,7 @@ export const authService = {
 // Sincronizar el usuario con la base de datos de MongoDB a través del backend
 async function syncUserWithBackend(token: string) {
   try {
-    const API_URL = 'http://localhost:8000';
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
     await fetch(`${API_URL}/api/v1/auth/register`, {
       method: 'POST',
       headers: {

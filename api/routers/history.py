@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/v1", tags=["Historial y Estadísticas"])
     description="Retorna las últimas 50 traducciones registradas en la base de datos para el usuario autenticado."
 )
 def get_history(user: Optional[User] = Depends(get_current_user)):
-    """Returns the last 50 translation records from MongoDB for the authenticated user."""
+    """Returns the last 50 translation records from SQLite for the authenticated user."""
     if user is None:
         raise HTTPException(
             status_code=401,
@@ -23,7 +23,7 @@ def get_history(user: Optional[User] = Depends(get_current_user)):
     if db is None:
         raise HTTPException(
             status_code=503,
-            detail={"success": False, "error": "Base de datos no disponible. Configura MONGODB_URI en tu archivo .env."}
+            detail={"success": False, "error": "Base de datos no disponible."}
         )
 
     try:
@@ -60,7 +60,7 @@ def get_stats(user: Optional[User] = Depends(get_current_user)):
     if db is None:
         raise HTTPException(
             status_code=503,
-            detail={"success": False, "error": "Base de datos no disponible. Configura MONGODB_URI en tu archivo .env."}
+            detail={"success": False, "error": "Base de datos no disponible."}
         )
 
     try:

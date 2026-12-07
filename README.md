@@ -38,15 +38,41 @@ La aplicación se compone de los siguientes módulos funcionales:
 
 ## Arquitectura Tecnológica
 
-El sistema está estructurado bajo una arquitectura modular y desacoplada (monorreferencial):
+El sistema está estructurado bajo una arquitectura modular y desacoplada:
 
-*   **Frontend**: Desarrollado en **React** con **TypeScript** utilizando **Vite** para máxima velocidad de desarrollo y compilación. Diseño visual premium responsivo adaptado a dispositivos móviles.
-*   **Backend**: API REST construida con **FastAPI** (Python), aprovechando su tipado estático, alto rendimiento y generación automática de documentación interactiva (Swagger UI).
-*   **Base de Datos**: **MongoDB (Atlas)** en la nube para almacenamiento flexible de historiales y métricas.
-*   **Motores de IA**:
-    *   *Traducción*: Modelo open-source **Meta NLLB-200** (`facebook/nllb-200-distilled-600M`) cargado de forma local, integrado con el **Módulo Inteligente de Corrección Contextual** mediante la API de **Google Gemini** (`gemini-2.5-flash-lite`).
-    *   *Módulo de Voz*: Implementación local basada en **Web Speech API** nativa del navegador para ASR (reconocimiento) y TTS (síntesis de voz) 100% gratuita y offline.
-    *   *Síntesis de Voz*: API nativa **Web Speech API** del navegador para síntesis ligera en el cliente.
+```
+                       USUARIO
+                          │
+                          ▼
+                   APLICACIÓN WEB
+                  (React + TypeScript)
+                          │
+                          ▼
+                       FASTAPI
+                          │
+           ┌──────────────┼──────────────┐
+           ▼              ▼              ▼
+        PYTHON          SCALA          PROLOG
+    IA/Transformers   Procesamiento   Reglas
+    NLLB-200 +        estructurado    lingüísticas
+    Gemini API        de datos        y diccionario
+           │              │              │
+           └──────────────┴──────────────┘
+                          │
+                    RESULTADO FINAL
+                          │
+                          ▼
+                        USUARIO
+```
+
+- **Frontend**: **React + TypeScript** con **Vite**. Diseño premium responsivo.
+- **Backend**: API REST con **FastAPI** (Python). Documentación automática en `/docs`.
+- **Módulo Scala**: Procesamiento estructurado — case classes, pattern matching, funciones de orden superior e inmutabilidad.
+- **Módulo Prolog**: Reglas lingüísticas — hechos, reglas, diccionario ES/QU/AY, recursión y consultas.
+- **Motor IA principal**: **Google Gemini** (`gemini-2.5-flash-lite`) para traducción de alta calidad.
+- **Motor IA respaldo**: **Meta NLLB-200** local, 100% offline y sin API key.
+- **Base de Datos**: **MongoDB Atlas** para historial y estadísticas (opcional).
+- **Voz**: **Web Speech API** nativa del navegador para ASR y TTS.
 
 ---
 
@@ -61,15 +87,64 @@ runa-translate-ai/
 │   ├── main.py              # Punto de entrada
 │   ├── core/                # Configuración de base de datos y entorno
 │   ├── models/              # Esquemas Pydantic y MongoDB
-│   ├── routers/             # Controladores de rutas de la API
-│   └── services/            # Servicios de traducción e integración de IA
+│   ├── routers/             # Controladores: auth, translation, history, linguistic
+│   └── services/            # Servicios: traducción IA, Scala mirror, Prolog mirror
+├── scala/                   # Módulo Scala — Procesamiento estructurado
+│   ├── build.sbt            # Configuración sbt (Scala 3)
+│   └── src/main/scala/
+│       └── RunaTranslate.scala  # Case classes, Pattern Matching, funciones funcionales
+├── prolog/                  # Módulo Prolog — Reglas lingüísticas
+│   └── runatranslate.pl     # Hechos, reglas, diccionario ES/QU/AY y consultas
 └── web/                     # Frontend React (TypeScript + Vite)
     ├── index.html           # Archivo HTML de entrada
     ├── src/
     │   ├── components/      # Componentes interactivos y UI
-    │   ├── pages/           # Vistas de la aplicación (Traductor, Historial, Admin)
+    │   ├── pages/           # Vistas (Traductor, Historial, Admin)
     │   └── services/        # Clientes de API y conexiones externas
 ```
+
+---
+
+## Módulos Lingüísticos: Scala y Prolog
+
+### Módulo Scala
+Implementa procesamiento estructurado de traducciones usando programación funcional y orientada a objetos:
+
+| Concepto | Implementación |
+|---|---|
+| Case Class | `Traduccion`, `ParPalabra`, `AnalisisLinguistico` |
+| Trait | `ProcesadorIdioma` |
+| Pattern Matching | `identificarIdioma()`, `familiaLinguistica()` |
+| Funciones de orden superior | `map`, `filter`, `groupBy` sobre listas de traducciones |
+| Inmutabilidad | Listas y datos never mutated, siempre nuevas instancias |
+
+```bash
+# Ejecutar el módulo Scala (requiere sbt + JVM)
+cd scala
+sbt run
+```
+
+### Módulo Prolog
+Implementa un sistema experto de reglas lingüísticas andinas:
+
+| Concepto | Implementación |
+|---|---|
+| Hechos | `idioma/1`, `saludo/2`, `numero/3`, `palabra/3` |
+| Reglas | `es_a_qu/2`, `misma_familia/2`, `traduccion_posible/2` |
+| Recursión | `traducir_lista_qu/2`, `contar_palabras/2` |
+| Listas | `findall/3` en `saludos_de_idioma/2`, `vocabulario_completo/1` |
+
+```prolog
+% Ejecutar el módulo Prolog (requiere SWI-Prolog)
+% cd prolog
+% swipl -s runatranslate.pl
+
+?- es_a_qu("agua", X).      % X = "yaku"
+?- misma_familia(quechua, aimara).  % true
+?- saludos_de_idioma(quechua, S).  % S = ["napaykullayki", ...]
+```
+
+Ambos módulos están integrados a la API REST bajo `/api/v1/linguistic-tools/*` y funcionan sin necesidad de tener Scala o Prolog instalados.
 
 ---
 

@@ -31,7 +31,7 @@ class TranslationResponse(BaseModel):
 
 
 class TranslationRecord(BaseModel):
-    """Schema for a translation record stored in MongoDB."""
+    """Schema for a translation record stored in SQLite."""
     userId: Optional[str] = None
     sourceText: str
     translatedText: str

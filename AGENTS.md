@@ -33,9 +33,15 @@ runa-translate-ai/
 │   ├── main.py              # Punto de entrada
 │   ├── core/                # Configuración, seguridad y conexión a DB
 │   ├── models/              # Modelos de Pydantic y esquemas de MongoDB
-│   ├── routers/             # Endpoints (auth, translation, voice, admin)
-│   ├── services/            # Lógica de traducción e IA (NLLB, OpenAI, Whisper)
+│   ├── routers/             # Endpoints (auth, translation, history, linguistic)
+│   ├── services/            # Lógica de traducción e IA (NLLB, Gemini, Scala mirror, Prolog mirror)
 │   └── requirements.txt     # Dependencias de Python
+├── scala/                   # Módulo Scala — Procesamiento estructurado
+│   ├── build.sbt            # Configuración del proyecto Scala (sbt)
+│   └── src/main/scala/
+│       └── RunaTranslate.scala  # Case classes, Pattern Matching, funciones funcionales
+├── prolog/                  # Módulo Prolog — Reglas lingüísticas
+│   └── runatranslate.pl     # Hechos, reglas, diccionario y consultas
 └── web/                     # Frontend Web (React + TypeScript con Vite)
     ├── index.html           # Entrada de la web
     ├── src/
@@ -123,6 +129,17 @@ Todos los endpoints deben estar bajo el prefijo `/api/v1`.
 - `GET /api/v1/history`: Obtener historial de traducciones del usuario autenticado.
 - `GET /api/v1/admin/stats`: Obtener métricas agregadas (solo administradores).
 
+### Herramientas Lingüísticas — Scala + Prolog
+- `GET  /api/v1/linguistic-tools/languages`: Lista idiomas con nombre y familia (Scala pattern matching).
+- `POST /api/v1/linguistic-tools/analyze`: Analiza una traducción con case classes de Scala.
+- `GET  /api/v1/linguistic-tools/dictionary`: Vocabulario completo ES/QU/AY (Prolog hechos).
+- `GET  /api/v1/linguistic-tools/dictionary/search?q=palabra`: Busca en el diccionario (Prolog reglas).
+- `GET  /api/v1/linguistic-tools/numbers`: Diccionario numérico 1–10 (Prolog hechos).
+- `GET  /api/v1/linguistic-tools/greetings?idioma=quechua`: Saludos por idioma (Prolog findall).
+- `POST /api/v1/linguistic-tools/translate-list`: Traduce lista de palabras (Prolog lista recursiva).
+- `POST /api/v1/linguistic-tools/check-greeting`: Verifica si una palabra es saludo (Prolog reglas).
+- `GET  /api/v1/linguistic-tools/same-family?idioma1=quechua&idioma2=aimara`: Comparte familia lingüística (Prolog misma_familia/2).
+
 ---
 
 ## 5. Estrategia de IA
@@ -130,10 +147,33 @@ Todos los endpoints deben estar bajo el prefijo `/api/v1`.
 Dado el alcance del proyecto, el desarrollo de modelos de traducción desde cero es complejo. Se aplicará una estrategia de IA 100% gratuita y alineada con los requerimientos del PDF:
 
 1. **Traducción de Texto (Español <-> Quechua / Aimara)**:
-   - **Motor Principal (Local)**: Carga y ejecución local del modelo **Meta NLLB-200** (`facebook/nllb-200-distilled-600M`) utilizando la librería de Python `transformers` y `torch` (PyTorch) en el servidor backend (ejecución por CPU). Esta solución es 100% offline, no requiere tokens de API, y funciona de manera independiente sin verse afectada por filtros DNS.
+   - **Motor Principal**: API de **Google Gemini** (`gemini-2.5-flash-lite`) cuando hay `GEMINI_API_KEY` configurada — traducciones de alta calidad con contexto lingüístico andino.
+   - **Motor de Respaldo (Local)**: Modelo **Meta NLLB-200** (`facebook/nllb-200-distilled-600M`) cargado localmente con `transformers` y `torch`. 100% offline, sin tokens de API.
 2. **Reconocimiento de Voz (ASR)**:
-   - **Opción Principal**: Integración del modelo **Whisper** de OpenAI para la transcripción de voz a texto de forma gratuita (consumido por API de Hugging Face o de forma local si persisten bloqueos de red).
+   - **Web Speech API** nativa del navegador para transcripción de voz a texto.
 3. **Síntesis de Voz (TTS)**:
-   - **Nativo del Navegador**: Utilizar la API de síntesis de voz nativa del navegador (**Web Speech API**) desde el frontend para reproducir la voz de forma local y 100% gratuita.
+   - **Web Speech API** nativa del navegador para síntesis de voz local y 100% gratuita.
+
+---
+
+## 6. Módulos de Procesamiento Lingüístico
+
+### Módulo Scala (`scala/`)
+Implementa el procesamiento estructurado de traducciones usando conceptos de programación funcional y orientada a objetos:
+- **Case Classes**: `Traduccion`, `ParPalabra`, `AnalisisLinguistico`
+- **Trait**: `ProcesadorIdioma`
+- **Pattern Matching**: identificación de idiomas y familias lingüísticas
+- **Funciones de orden superior**: `map`, `filter`, `groupBy`
+- **Inmutabilidad**: listas y datos no mutables
+- **Ejecutar**: `cd scala && sbt run`
+
+### Módulo Prolog (`prolog/`)
+Implementa un sistema de reglas lingüísticas y base de conocimiento:
+- **Hechos**: idiomas, saludos (18 expresiones), números 1–10, vocabulario (26 palabras)
+- **Reglas**: `traduccion_posible/2`, `es_a_qu/2`, `qu_a_es/2`, `misma_familia/2`, `traducir_lista_qu/2`
+- **Recursión y listas**: `traducir_lista_qu/2`, `contar_palabras/2`, `findall/3`
+- **Ejecutar**: `cd prolog && swipl -s runatranslate.pl`
+
+Ambos módulos están integrados a FastAPI a través de `api/services/linguistic_service.py` (mirrors Python) y expuestos en `GET|POST /api/v1/linguistic-tools/*`.
 
 

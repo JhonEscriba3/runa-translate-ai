@@ -9,7 +9,7 @@ router = APIRouter(prefix="/api/v1/auth", tags=["Autenticación"])
 @router.post(
     "/register",
     summary="Registrar o sincronizar usuario",
-    description="Registra un usuario autenticado mediante Firebase en la colección 'users' de MongoDB."
+    description="Registra un usuario autenticado en la base de datos SQLite."
 )
 def register_user(user: Optional[User] = Depends(get_current_user)):
     if user is None:
@@ -26,7 +26,7 @@ def register_user(user: Optional[User] = Depends(get_current_user)):
         )
 
     try:
-        # Check if the user already exists in MongoDB
+        # Check if the user already exists in SQLite
         existing_user = db["users"].find_one({"uid": user.uid})
         
         if not existing_user:

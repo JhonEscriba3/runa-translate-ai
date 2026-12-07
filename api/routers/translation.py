@@ -25,15 +25,11 @@ def translate_text(request: TranslationRequest, user: Optional[User] = Depends(g
     - **target_lang**: Target language code: `es` (Español), `qu` (Quechua), `ay` (Aimara).
     """
     try:
-        draft_text = translation_service.translate(
+        from core.config import settings
+        # Gemini is used as primary engine if configured; NLLB-200 is the fallback
+        context_corrected = bool(settings.GEMINI_API_KEY)
+        translated_text = translation_service.translate(
             text=request.text,
-            source_lang=request.source_lang,
-            target_lang=request.target_lang,
-        )
-        # Apply Gemini context correction if online/configured
-        translated_text, context_corrected = translation_service.refine_translation(
-            text=request.text,
-            draft=draft_text,
             source_lang=request.source_lang,
             target_lang=request.target_lang,
         )
@@ -44,7 +40,7 @@ def translate_text(request: TranslationRequest, user: Optional[User] = Depends(g
     except Exception:
         raise HTTPException(status_code=500, detail={"success": False, "error": "Error interno del servidor al traducir."})
 
-    # Save translation record to MongoDB if the database is available
+    # Save translation record to SQLite
     db = get_db()
     if db is not None:
         try:

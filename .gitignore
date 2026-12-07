@@ -52,3 +52,24 @@ lerna-debug.log*
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Base de datos SQLite local
+*.db
+*.db-shm
+*.db-wal
+
+# Modelos de IA descargados por HuggingFace (muy pesados)
+*.bin
+*.safetensors
+*.h5
+*.pt
+*.pth
+~/.cache/huggingface/
+
+# Archivos de build de Scala
+scala/target/
+scala/project/target/
+scala/project/project/
+
+# Carpeta duplicada del proyecto
+runa-translate-ai/

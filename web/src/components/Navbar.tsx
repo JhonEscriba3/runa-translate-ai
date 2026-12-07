@@ -5,9 +5,10 @@ interface NavbarProps {
   activeTab: 'translate' | 'history' | 'stats';
   setActiveTab: (tab: 'translate' | 'history' | 'stats') => void;
   onLoginClick: () => void;
+  onTabClick: () => void;
 }
 
-export default function Navbar({ activeTab, setActiveTab, onLoginClick }: NavbarProps) {
+export default function Navbar({ activeTab, setActiveTab, onLoginClick, onTabClick }: NavbarProps) {
   const { user, logout } = useAuth();
 
   return (
@@ -32,7 +33,7 @@ export default function Navbar({ activeTab, setActiveTab, onLoginClick }: Navbar
         <div className="flex flex-wrap items-center justify-center gap-4">
           <div className="flex items-center bg-gray-900/60 p-1 rounded-xl border border-gray-800">
             <button
-              onClick={() => setActiveTab('translate')}
+              onClick={() => { setActiveTab('translate'); onTabClick(); }}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-250 cursor-pointer ${
                 activeTab === 'translate'
                   ? 'bg-brand-teal text-obsidian shadow-lg shadow-brand-teal/20'
@@ -44,7 +45,7 @@ export default function Navbar({ activeTab, setActiveTab, onLoginClick }: Navbar
             </button>
 
             <button
-              onClick={() => setActiveTab('history')}
+              onClick={() => { setActiveTab('history'); onTabClick(); }}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-250 cursor-pointer ${
                 activeTab === 'history'
                   ? 'bg-brand-teal text-obsidian shadow-lg shadow-brand-teal/20'
@@ -56,7 +57,7 @@ export default function Navbar({ activeTab, setActiveTab, onLoginClick }: Navbar
             </button>
 
             <button
-              onClick={() => setActiveTab('stats')}
+              onClick={() => { setActiveTab('stats'); onTabClick(); }}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-250 cursor-pointer ${
                 activeTab === 'stats'
                   ? 'bg-brand-teal text-obsidian shadow-lg shadow-brand-teal/20'

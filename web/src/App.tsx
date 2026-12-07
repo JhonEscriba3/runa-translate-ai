@@ -23,7 +23,8 @@ function MainApp() {
       <Navbar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
-        onLoginClick={() => setShowLogin(true)} 
+        onLoginClick={() => setShowLogin(true)}
+        onTabClick={() => setShowLogin(false)}
       />
 
       {/* Main Content Area */}
